@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECOHELP — Smart Ekologik Platforma | Sirdaryo Viloyati Xovos Tumani</title>
+  <meta name="description" content="ECOHELP — Sirdaryo viloyati Xovos tumani uchun innovatsion ekologik monitoring, noqonuniy chiqindixonalarni xaritada qayd etish va bartaraf etish platformasi." />
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Tailwind CSS CDN with custom config -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            eco: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200">
+
+  <!-- =========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        
+        <!-- Logo -->
+        <div onclick="switchTab('home')" class="flex items-center gap-3 cursor-pointer group">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-eco-600 to-emerald-400 flex items-center justify-center text-white shadow-md shadow-eco-500/25 group-hover:scale-105 transition-transform font-black text-xl">
+            🌱
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+                ECO<span class="text-eco-600 dark:text-eco-400">HELP</span>
+              </span>
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-eco-100 text-eco-800 dark:bg-eco-900/60 dark:text-eco-300 border border-eco-200 dark:border-eco-800">
+                Xovos tumani
+              </span>
+            </div>
+            <p class="hidden sm:block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              Toza tuman — sog‘lom kelajak!
+            </p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-3 xl:gap-4">
+          <button data-tab="home" onclick="switchTab('home')" class="nav-link px-3 py-2 rounded-xl text-sm font-semibold transition text-eco-700 bg-eco-50 dark:bg-eco-950/60 dark:text-eco-300">
+            Bosh sahifa
+          </button>
+          <button data-tab="reports" onclick="switchTab('reports')" class="nav-link px-3 py-2 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-eco-600 dark:text-slate-300 dark:hover:text-eco-400">
+            Murojaatlar
+          </button>
+          <button data-tab="stats" onclick="switchTab('stats')" class="nav-link px-3 py-2 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-eco-600 dark:text-slate-300 dark:hover:text-eco-400">
+            Statistika
+          </button>
+          <button id="nav-worker-tab" data-tab="worker" onclick="switchTab('worker')" class="nav-link hidden px-3 py-2 rounded-xl text-sm font-bold text-blue-600 bg-blue-50 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            Xodim portali
+          </button>
+          <button id="nav-admin-tab" data-tab="admin" onclick="switchTab('admin')" class="nav-link hidden px-3 py-2 rounded-xl text-sm font-bold text-purple-600 bg-purple-50 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+            Admin paneli
+          </button>
+        </nav>
+
+        <!-- Right Action Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          
+          <!-- ID Search / Track Button -->
+          <button onclick="openTrackModal()" title="Murojaatni ID orqali qidirish" class="p-2 sm:px-3 sm:py-2 text-slate-600 hover:text-eco-600 dark:text-slate-300 dark:hover:text-eco-400 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5 text-xs sm:text-sm font-medium">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <span class="hidden md:inline">Kuzatish</span>
+          </button>
+
+          <!-- Supabase Database Button (STRICTLY ADMIN ONLY) -->
+          <button id="navbar-database-btn" onclick="openDatabaseModal()" title="Baza sozlamalari (Faqat Administrator)" class="hidden p-2 text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 rounded-xl hover:bg-purple-100 transition flex items-center gap-1">
+            <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7zM4 7c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3M4 12c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3"/></svg>
+            <span class="text-[11px] font-bold hidden xl:inline">Baza</span>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button onclick="toggleDarkMode()" title="Rejimni o‘zgartirish" class="p-2 text-slate-600 hover:text-eco-600 dark:text-slate-300 dark:hover:text-eco-400 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </button>
+
+          <!-- Notifications Button -->
+          <button onclick="toggleNotificationDrawer()" title="Bildirishnomalar" class="relative p-2 text-slate-600 hover:text-eco-600 dark:text-slate-300 dark:hover:text-eco-400 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            <span id="notif-badge" class="hidden absolute top-1 right-1 min-w-[18px] h-[18px] px-1 text-[10px] font-black text-white bg-red-500 rounded-full flex items-center justify-center">
+              <span id="notif-count">0</span>
+            </span>
+          </button>
+
+          <!-- Role Indicator & Modal Trigger -->
+          <div class="relative">
+            <button onclick="document.getElementById('role-popover').classList.toggle('hidden')" class="flex items-center gap-2 p-1.5 sm:px-3 sm:py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold transition hover:bg-slate-100">
+              <span id="navbar-role-icon">
+                <svg class="w-4 h-4 text-eco-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              </span>
+              <span id="navbar-role-text" class="hidden md:inline">Fuqaro: Alisher Q.</span>
+              <div id="navbar-points-badge" class="hidden sm:flex items-center gap-1 px-1.5 py-0.5 text-xs font-bold rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                <span>🏆</span>
+                <span id="user-points-val">180</span>
+                <span>ball</span>
+              </div>
+            </button>
+
+            <!-- Role Selection Popover -->
+            <div id="role-popover" class="hidden absolute right-0 mt-2 w-64 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-2 z-50 text-xs animate-in fade-in">
+              <div class="px-3 py-2 font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 dark:border-slate-700 mb-1">
+                Foydalanuvchi rejimi
+              </div>
+              <button onclick="handleLogout(); document.getElementById('role-popover').classList.add('hidden')" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-left font-medium hover:bg-slate-50 dark:hover:bg-slate-700">
+                <span>👤</span>
+                <div>
+                  <div class="font-bold text-slate-800 dark:text-white">Oddiy Fuqaro</div>
+                  <div class="text-[10px] text-slate-400">Murojaat yuborish, ball yig‘ish</div>
+                </div>
+              </button>
+              <button onclick="openAuthModal('worker'); document.getElementById('role-popover').classList.add('hidden')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left font-medium hover:bg-slate-50 dark:hover:bg-slate-700">
+                <div class="flex items-center gap-2">
+                  <span>🚛</span>
+                  <div>
+                    <div class="font-bold text-slate-800 dark:text-white">Tozalash Xodimi</div>
+                    <div class="text-[10px] text-slate-400">Vazifalarni bajarish</div>
+                  </div>
+                </div>
+                <span class="text-[10px] bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">🔒 Parol</span>
+              </button>
+              <button onclick="openAuthModal('admin'); document.getElementById('role-popover').classList.add('hidden')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left font-medium hover:bg-slate-50 dark:hover:bg-slate-700">
+                <div class="flex items-center gap-2">
+                  <span>🛡️</span>
+                  <div>
+                    <div class="font-bold text-slate-800 dark:text-white">Administrator</div>
+                    <div class="text-[10px] text-slate-400">Boshqaruv markazi</div>
+                  </div>
+                </div>
+                <span class="text-[10px] bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">🔒 Parol</span>
+              </button>
+              <div id="navbar-logout-btn" class="hidden pt-2 mt-2 border-t border-slate-100 dark:border-slate-700">
+                <button onclick="handleLogout(); document.getElementById('role-popover').classList.add('hidden')" class="w-full flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-left font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
+                  <span>🚪</span>
+                  <span>Chiqish (Fuqaroga qaytish)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Report Button -->
+          <button onclick="openReportModal()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-eco-600 to-emerald-600 hover:from-eco-700 hover:to-emerald-700 shadow-md shadow-eco-600/20 hover:shadow-lg transition active:scale-95">
+            <span>+</span>
+            <span>Xabar berish</span>
+          </button>
+
+          <!-- Mobile Menu Toggle -->
+          <button onclick="document.getElementById('mobile-drawer').classList.toggle('hidden')" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div id="mobile-drawer" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-3 pb-6 space-y-2">
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button onclick="openReportModal(); document.getElementById('mobile-drawer').classList.add('hidden')" class="p-3 rounded-xl font-bold text-xs text-white bg-eco-600 flex items-center justify-center gap-1.5">
+          <span>+</span>
+          <span>Xabar berish</span>
+        </button>
+        <button onclick="openTrackModal(); document.getElementById('mobile-drawer').classList.add('hidden')" class="p-3 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white flex items-center justify-center gap-1.5">
+          <span>🔍</span>
+          <span>Kuzatish</span>
+        </button>
+      </div>
+      <button onclick="switchTab('home'); document.getElementById('mobile-drawer').classList.add('hidden')" class="w-full text-left px-4 py-2 rounded-xl font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Bosh sahifa</button>
+      <button onclick="switchTab('map'); document.getElementById('mobile-drawer').classList.add('hidden')" class="w-full text-left px-4 py-2 rounded-xl font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Interaktiv Xarita</button>
+      <button onclick="switchTab('reports'); document.getElementById('mobile-drawer').classList.add('hidden')" class="w-full text-left px-4 py-2 rounded-xl font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Murojaatlar</button>
+      <button onclick="switchTab('leaderboard'); document.getElementById('mobile-drawer').classList.add('hidden')" class="w-full text-left px-4 py-2 rounded-xl font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Eco Hero reytingi</button>
+      <button onclick="switchTab('stats'); document.getElementById('mobile-drawer').classList.add('hidden')" class="w-full text-left px-4 py-2 rounded-xl font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Statistika</button>
+      <button onclick="switchTab('about'); document.getElementById('mobile-drawer').classList.add('hidden')" class="w-full text-left px-4 py-2 rounded-xl font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Biz haqimizda</button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN CONTENT ROUTER (TABS)
+       ========================================================================= -->
+  <main class="flex-1">
+
+    <!-- 1. HOME TAB -->
+    <section id="tab-home" class="tab-content active">
+      <!-- Hero Section -->
+      <div class="relative overflow-hidden bg-gradient-to-b from-eco-50/60 via-white to-slate-50 dark:from-slate-900 dark:via-slate-900/80 dark:to-slate-950 pt-10 pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div class="flex items-center justify-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-eco-100/80 dark:bg-eco-950/80 border border-eco-200 dark:border-eco-800 text-eco-800 dark:text-eco-300 text-xs sm:text-sm font-semibold shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-eco-500 animate-ping"></span>
+              <span>Sirdaryo viloyati, Xovos tumanida «Toza tuman» dasturi faol ishlamoqda</span>
+            </div>
+          </div>
+
+          <div class="text-center mt-6 max-w-4xl mx-auto">
+            <h1 class="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
+              Tabiatni asrash — <br />
+              <span class="bg-gradient-to-r from-eco-600 via-emerald-500 to-teal-500 bg-clip-text text-transparent">
+                o‘z qo‘limizda!
+              </span>
+            </h1>
+            <p class="mt-6 text-base sm:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
+              Ko‘changizda chiqindi ko‘rdingizmi? Suratga oling, lokatsiyani belgilang va yuboring. Birgalikda Xovos tumanini eng toza hududga aylantiramiz!
+            </p>
+
+            <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+              <button onclick="openReportModal()" class="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold text-base text-white bg-gradient-to-r from-eco-600 to-emerald-600 hover:from-eco-700 hover:to-emerald-700 shadow-xl shadow-eco-600/25 transition transform hover:-translate-y-0.5">
+                MUAMMO HAQIDA XABAR BERISH
+              </button>
+              <button onclick="switchTab('map')" class="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold text-base text-slate-800 dark:text-white bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition shadow-md">
+                XARITANI KO‘RISH
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Stats Grid -->
+          <div class="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
+              <div class="text-xs font-bold text-slate-400 uppercase">Jami murojaatlar</div>
+              <div id="home-stat-total" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-2">6</div>
+              <div class="mt-2 text-xs text-eco-600 font-semibold">Xovos tumanida</div>
+            </div>
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
+              <div class="text-xs font-bold text-slate-400 uppercase">Tozalangan hududlar</div>
+              <div id="home-stat-cleaned" class="text-3xl sm:text-4xl font-black text-emerald-600 mt-2">2</div>
+              <div class="mt-2 text-xs text-emerald-600 font-semibold">Muvaffaqiyatli yakunlangan</div>
+            </div>
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
+              <div class="text-xs font-bold text-slate-400 uppercase">Yechim ko‘rsatkichi</div>
+              <div id="home-stat-rate" class="text-3xl sm:text-4xl font-black text-blue-600 mt-2">33%</div>
+              <div class="mt-2 text-xs text-blue-600 font-semibold">Tezkor tozalash indeksi</div>
+            </div>
+            <div class="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
+              <div class="text-xs font-bold text-slate-400 uppercase">Faol Fuqarolar</div>
+              <div id="home-stat-users" class="text-3xl sm:text-4xl font-black text-amber-500 mt-2">142+</div>
+              <div class="mt-2 text-xs text-amber-600 font-semibold">Eco Hero qahramonlar</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Quick Map Preview Section -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-eco-600 dark:text-eco-400">Jonli Xarita</span>
+            <h3 class="text-2xl font-black text-slate-900 dark:text-white">
+              Sirdaryo viloyati, Xovos tumani Ekologik Xaritasi
+            </h3>
+          </div>
+          <button onclick="switchTab('map')" class="px-5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+            Xaritani to‘liq ekranda ochish &rarr;
+          </button>
+        </div>
+
+        <div class="rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-xl h-[420px]">
+          <div id="home-map-container" class="w-full h-full"></div>
+        </div>
+      </div>
+
+      <!-- Latest Reports Preview -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-500">So‘nggi murojaatlar</span>
+            <h3 class="text-2xl font-black text-slate-900 dark:text-white">Xovos tumanidagi holat</h3>
+          </div>
+          <button onclick="switchTab('reports')" class="text-sm font-bold text-eco-600 hover:underline">
+            Barchasini ko‘rish &rarr;
+          </button>
+        </div>
+
+        <div id="home-latest-reports" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 2. FULL INTERACTIVE MAP TAB -->
+    <section id="tab-map" class="tab-content">
+      <div class="relative w-full h-[calc(100vh-5rem)] min-h-[600px] flex flex-col bg-slate-100 dark:bg-slate-900">
+        
+        <!-- Filter and Search Bar Overlay -->
+        <div class="absolute top-4 left-4 right-4 z-20 flex flex-col md:flex-row gap-2.5 items-stretch md:items-center max-w-5xl mx-auto">
+          <div class="flex-1 relative">
+            <input id="map-search-input" oninput="filterAndRenderFullMap()" type="text" placeholder="Xovos ko‘chalari, mahalla yoki ID orqali qidirish..." class="w-full pl-4 pr-4 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-sm shadow-lg outline-none focus:ring-2 focus:ring-eco-500" />
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+            <select id="filter-status-select" onchange="filterAndRenderFullMap()" class="px-3 py-2 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-xs font-bold shadow-lg outline-none">
+              <option value="all">Barcha holatlar</option>
+              <option value="yangi">🔴 Yangi</option>
+              <option value="tekshirilmoqda">🟡 Tekshirilmoqda</option>
+              <option value="tozalash_jarayonida">🔵 Tozalanmoqda</option>
+              <option value="tozalandi">🟢 Tozalandi</option>
+            </select>
+
+            <select id="filter-mahalla-select" onchange="filterAndRenderFullMap()" class="px-3 py-2 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-xs font-bold shadow-lg outline-none">
+              <option value="all">Barcha mahallalar</option>
+            </select>
+
+            <select id="filter-category-select" onchange="filterAndRenderFullMap()" class="px-3 py-2 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 text-xs font-bold shadow-lg outline-none">
+              <option value="all">Barcha turlar</option>
+              <option value="kocha_chiqindi">Ko‘chada chiqindi</option>
+              <option value="noqonuniy_axlat">Noqonuniy axlat</option>
+              <option value="qurilish_chiqindilari">Qurilish chiqindilari</option>
+              <option value="iflos_ariqlar">Ifloslangan ariq</option>
+              <option value="daraxt_kesilishi">Daraxtlar kesilishi</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Floating Controls -->
+        <div class="absolute right-4 bottom-24 z-20 flex flex-col gap-2">
+          <button onclick="locateUserGPS()" title="Mening joylashuvim" class="p-3 rounded-2xl bg-white dark:bg-slate-800 text-blue-600 shadow-xl border border-slate-200 dark:border-slate-700 active:scale-95 transition">
+            📍
+          </button>
+          <button onclick="resetMapToXovos()" title="Xovos markaziga qaytish" class="p-3 rounded-2xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white shadow-xl border border-slate-200 dark:border-slate-700 active:scale-95 transition text-xs font-black">
+            Xovos
+          </button>
+        </div>
+
+        <!-- Map Marker Details Drawer (Pop-up on pin click) -->
+        <div id="map-detail-card" class="hidden absolute bottom-6 right-6 left-6 sm:left-auto sm:w-96 z-30 bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-4 animate-in"></div>
+
+        <!-- Map Leaflet Canvas -->
+        <div id="full-map-container" class="w-full h-full z-10"></div>
+      </div>
+    </section>
+
+    <!-- 3. ALL REPORTS TAB -->
+    <section id="tab-reports" class="tab-content">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+          <div>
+            <h2 class="text-3xl font-black text-slate-900 dark:text-white">Barcha Ekologik Murojaatlar</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Sirdaryo viloyati, Xovos tumani bo‘ylab ro‘yxatga olingan murojaatlar va ularning bartaraf etilishi
+            </p>
+          </div>
+          <button onclick="openReportModal()" class="px-6 py-3 rounded-2xl bg-eco-600 hover:bg-eco-700 text-white font-bold text-sm shadow-lg transition">
+            + Xabar berish
+          </button>
+        </div>
+
+        <!-- Search & Filter bar -->
+        <div class="flex flex-col md:flex-row gap-3">
+          <input id="feed-search-input" oninput="renderReportsFeed()" type="text" placeholder="ID (masalan ECO-2026-0101), ko‘cha yoki mahalla bo‘yicha qidirish..." class="flex-1 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-eco-500" />
+          <div class="flex gap-2">
+            <select id="feed-status-select" onchange="renderReportsFeed()" class="px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+              <option value="all">Barcha holatlar</option>
+              <option value="yangi">🔴 Yangi</option>
+              <option value="tekshirilmoqda">🟡 Tekshirilmoqda</option>
+              <option value="tozalash_jarayonida">🔵 Tozalanmoqda</option>
+              <option value="tozalandi">🟢 Tozalandi</option>
+            </select>
+            <select id="feed-category-select" onchange="renderReportsFeed()" class="px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+              <option value="all">Barcha turlar</option>
+              <option value="kocha_chiqindi">Ko‘chada chiqindi</option>
+              <option value="noqonuniy_axlat">Noqonuniy axlat</option>
+              <option value="qurilish_chiqindilari">Qurilish chiqindilari</option>
+              <option value="iflos_ariqlar">Iflos ariqlar</option>
+              <option value="daraxt_kesilishi">Daraxtlar kesilishi</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Reports Grid -->
+        <div id="reports-feed-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      </div>
+    </section>
+
+    <!-- 4. LEADERBOARD TAB -->
+    <section id="tab-leaderboard" class="tab-content">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+        
+        <!-- Header Banner -->
+        <div class="relative rounded-3xl bg-gradient-to-r from-emerald-600 via-eco-600 to-teal-700 p-8 text-white shadow-2xl overflow-hidden">
+          <div class="max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase mb-4">Eco Hero Tizimi</span>
+            <h2 class="text-3xl sm:text-5xl font-black">Xovos tumani <br />Ekologik Qahramonlari</h2>
+            <p class="mt-3 text-sm text-emerald-100">
+              Har bir tasdiqlangan va tozalangan ekologik murojaat uchun fuqarolarga ballar beriladi. To‘plangan ballar orqali faxriy nishonlarni qo‘lga kiriting!
+            </p>
+          </div>
+        </div>
+
+        <!-- Leaderboard Table -->
+        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-xl">
+          <div class="p-6 border-b border-slate-100 dark:border-slate-700 font-bold text-lg">Peshqadam fuqarolar reytingi</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-400 uppercase">
+                  <th class="py-3 px-4">O‘rin</th>
+                  <th class="py-3 px-4">Fuqaro</th>
+                  <th class="py-3 px-4">To‘plangan ball</th>
+                  <th class="py-3 px-4">Tozalangan hududlar</th>
+                  <th class="py-3 px-4">Darajasi</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. STATISTICS TAB -->
+    <section id="tab-stats" class="tab-content">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+        
+        <div class="border-b border-slate-200 dark:border-slate-800 pb-6">
+          <span class="px-3 py-1 rounded-full bg-eco-100 dark:bg-eco-950/80 text-eco-800 dark:text-eco-300 text-xs font-bold uppercase">Xovos Tumani Ekologik Holati</span>
+          <h2 class="text-3xl font-black mt-2">Ochiq Ekologik Statistika</h2>
+          <p class="text-sm text-slate-500 mt-1">Tumanimizdagi murojaatlar, tozalash ko‘rsatkichlari va mahallalar dinamikasi</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div class="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs font-bold text-slate-400 uppercase">Jami kelib tushgan</div>
+            <div id="stat-total-val" class="text-4xl font-black mt-2">6</div>
+            <div class="text-xs text-eco-600 font-bold mt-1">100% Xovos fuqarolari</div>
+          </div>
+          <div class="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs font-bold text-slate-400 uppercase">Tozalangan hududlar</div>
+            <div id="stat-cleaned-val" class="text-4xl font-black text-emerald-600 mt-2">2</div>
+            <div class="text-xs text-emerald-600 font-bold mt-1">To‘liq bartaraf etilgan</div>
+          </div>
+          <div class="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs font-bold text-slate-400 uppercase">Tozalash indeksi</div>
+            <div id="stat-rate-val" class="text-4xl font-black text-blue-600 mt-2">33%</div>
+            <div class="text-xs text-blue-600 font-bold mt-1">Tezkorlik darajasi</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-4">
+            <h3 class="font-bold text-lg">Chiqindi turlari bo‘yicha taqsimot</h3>
+            <div id="stat-categories-list" class="space-y-3"></div>
+          </div>
+          <div class="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-4">
+            <h3 class="font-bold text-lg">Mahallalar kesimida murojaatlar</h3>
+            <div id="stat-mahallas-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 6. ABOUT TAB -->
+    <section id="tab-about" class="tab-content">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
+        <div class="text-center max-w-3xl mx-auto space-y-4">
+          <span class="px-3.5 py-1.5 rounded-full bg-eco-100 text-eco-800 text-xs font-bold uppercase">Loyiha Maqsadi</span>
+          <h2 class="text-3xl sm:text-5xl font-black">Bizning missiyamiz — Xovos tumanini Sirdaryo viloyatining eng toza hududiga aylantirish!</h2>
+          <p class="text-slate-600 dark:text-slate-300">
+            ECOHELP — zamonaviy texnologiyalar va jamoatchilik nazorati uyg‘unlashgan ekologik platforma. Biz Xovos tumani aholisi bilan obodonlashtirish xizmati o‘rtasida tezkor va shaffof ko‘prik quramiz.
+          </p>
+        </div>
+
+        <!-- 3 Pillars -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="p-8 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-3 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-eco-50 dark:bg-eco-950 text-eco-600 flex items-center justify-center font-black text-xl">1</div>
+            <h3 class="text-lg font-bold">Tezkor Aniqlash va Xabar</h3>
+            <p class="text-xs text-slate-500">Chiqindixonani suratga olib, GPS xaritada belgilab 30 soniyada yuborasiz.</p>
+          </div>
+          <div class="p-8 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-3 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center font-black text-xl">2</div>
+            <h3 class="text-lg font-bold">Shaffof Brigadalar Nazorati</h3>
+            <p class="text-xs text-slate-500">Obodonlashtirish xodimlari ish boshlangani va yakunlangani haqida fotohisobot topshiradi.</p>
+          </div>
+          <div class="p-8 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-3 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950 text-amber-600 flex items-center justify-center font-black text-xl">3</div>
+            <h3 class="text-lg font-bold">Eco Hero Rag‘batlantirish</h3>
+            <p class="text-xs text-slate-500">Beparvo bo‘lmagan fuqarolar ball to‘playdi va faxriy nishonlarga ega bo‘ladi.</p>
+          </div>
+        </div>
+
+        <!-- Emergency Banner -->
+        <div class="p-8 rounded-3xl bg-slate-900 text-white flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <span class="text-xs font-bold text-eco-400 uppercase">Shoshilinch aloqa</span>
+            <h3 class="text-2xl font-black mt-1">Xovos tumani Ekologiya va Obodonlashtirish ishonch raqamlari</h3>
+            <p class="text-xs text-slate-400 mt-1">Noqonuniy daraxt kesish yoki ifloslanish holatiga guvoh bo‘lsangiz, darhol aloqaga chiqing:</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a href="tel:1157" class="px-5 py-3 rounded-2xl bg-white/10 text-white font-mono font-bold text-sm border border-white/20">📞 1157 (Ekologiya)</a>
+            <a href="tel:+998672251120" class="px-5 py-3 rounded-2xl bg-white/10 text-white font-mono font-bold text-sm border border-white/20">📞 +998 (67) 225-11-20</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 7. WORKER PORTAL TAB (GUARDED) -->
+    <section id="tab-worker" class="tab-content">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+        <div class="p-8 rounded-3xl bg-gradient-to-r from-blue-700 to-indigo-800 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-blue-500/30 text-blue-200 text-xs font-bold uppercase">Tozalash Xodimi Portali</span>
+            <h2 class="text-3xl font-black mt-2">Farrux Toirov</h2>
+            <p class="text-sm text-blue-200">Xovos tumani 1-son Obodonlashtirish brigadasi</p>
+          </div>
+          <div class="flex gap-4 text-center">
+            <div class="p-4 bg-white/10 rounded-2xl">
+              <div id="worker-active-count" class="text-3xl font-black text-amber-300">0</div>
+              <div class="text-xs text-blue-100">Faol vazifalar</div>
+            </div>
+            <div class="p-4 bg-white/10 rounded-2xl">
+              <div id="worker-completed-count" class="text-3xl font-black text-emerald-400">0</div>
+              <div class="text-xs text-blue-100">Yakunlangan</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-xl font-bold">Biriktirilgan ekologik topshiriqlar</h3>
+          <div id="worker-tasks-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. ADMIN DASHBOARD TAB (GUARDED) -->
+    <section id="tab-admin" class="tab-content">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+        
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 text-xs font-bold uppercase">Xovos Tumani Boshqaruv Markazi</span>
+            <h2 class="text-3xl font-black mt-2">Administrator Dashboard</h2>
+            <p class="text-sm text-slate-500">Murojaatlarni tekshirish, brigadalarga biriktirish va audit qilish</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="exportReportsToCSV()" class="px-5 py-2.5 rounded-2xl bg-slate-900 text-white dark:bg-slate-700 font-bold text-xs shadow">
+              📥 CSV / Excel Eksport
+            </button>
+            <button onclick="openDatabaseModal()" class="px-5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow">
+              ⚙️ Supabase Sozlamalari
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-400 font-bold uppercase">Jami</div>
+            <div id="admin-stat-total" class="text-2xl font-black mt-1">0</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-400 font-bold uppercase">Yangi</div>
+            <div id="admin-stat-new" class="text-2xl font-black text-red-500 mt-1">0</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-400 font-bold uppercase">Jarayonda</div>
+            <div id="admin-stat-cleaning" class="text-2xl font-black text-blue-500 mt-1">0</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-400 font-bold uppercase">Tozalandi</div>
+            <div id="admin-stat-cleaned" class="text-2xl font-black text-emerald-500 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Audit Table -->
+        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-xl">
+          <div class="p-5 font-bold text-base border-b border-slate-100 dark:border-slate-700">Audit jurnali va topshiriqlar</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-400 uppercase">
+                  <th class="py-3 px-4">ID</th>
+                  <th class="py-3 px-4">Sarlavha</th>
+                  <th class="py-3 px-4">Mahalla</th>
+                  <th class="py-3 px-4">Holati</th>
+                  <th class="py-3 px-4">Fuqaro</th>
+                  <th class="py-3 px-4">Mas‘ul Brigada</th>
+                  <th class="py-3 px-4">Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       GLOBAL FOOTER
+       ========================================================================= -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 transition-colors mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+        
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-eco-600 flex items-center justify-center text-white font-bold text-lg">🌱</div>
+            <span class="text-2xl font-black text-slate-900 dark:text-white">ECO<span class="text-eco-600">HELP</span></span>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            «Toza tuman — sog‘lom kelajak!» Sirdaryo viloyati Xovos tumani uchun yaratilgan ochiq ekologik monitoring platformasi.
+          </p>
+          <div class="text-xs text-slate-400">Sirdaryo viloyati, Xovos tumani</div>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Tezkor Havolalar</h4>
+          <ul class="space-y-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <li><button onclick="switchTab('home')" class="hover:text-eco-600">Bosh sahifa</button></li>
+            <li><button onclick="switchTab('map')" class="hover:text-eco-600">Interaktiv Eco Map</button></li>
+            <li><button onclick="switchTab('reports')" class="hover:text-eco-600">Murojaatlar ro‘yxati</button></li>
+            <li><button onclick="switchTab('leaderboard')" class="hover:text-eco-600">Eco Hero Reytingi</button></li>
+            <li><button onclick="switchTab('stats')" class="hover:text-eco-600">Tuman statistikasi</button></li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Xizmat Bo‘limlari</h4>
+          <ul class="space-y-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <li><button onclick="openReportModal()" class="text-eco-600 font-bold hover:underline">+ Muammo haqida xabar berish</button></li>
+            <li><button onclick="openAuthModal('worker')" class="hover:text-blue-600">🔒 Tozalash xodimlari portali</button></li>
+            <li><button onclick="openAuthModal('admin')" class="hover:text-purple-600">🔒 Administrator boshqaruv paneli</button></li>
+            <!-- Only visible to logged-in Admin -->
+            <li id="footer-database-btn" class="hidden">
+              <button onclick="openDatabaseModal()" class="text-purple-600 font-semibold hover:underline">⚙️ Supabase Backend sozlamalari</button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Ishonch Telefonlari</h4>
+          <div class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+            <div>📞 1157 — Davlat Ekologiya Qo‘mitasi</div>
+            <div>📞 +998 (67) 225-11-20 — Xovos Obodonlashtirish</div>
+            <div>✉️ info@ecohelp.uz</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pt-8 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div>&copy; 2026 ECOHELP. Barcha huquqlar himoyalangan. Sirdaryo viloyati, Xovos tumani.</div>
+        <div>Toza tuman va yashil kelajak uchun yaratilgan ❤️</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       MODALS & DRAWERS
+       ========================================================================= -->
+
+  <!-- 1. REPORT PROBLEM MODAL -->
+  <div id="report-modal" onclick="if(event.target === this) closeReportModal()" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-sm overflow-y-auto">
+    <div onclick="event.stopPropagation()" class="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-8">
+      
+      <div class="report-modal-header flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-eco-600 text-white flex items-center justify-center font-bold">🌱</div>
+          <div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">Muammo haqida xabar berish</h3>
+            <p class="text-xs text-slate-400">Sirdaryo viloyati, Xovos tumani ekologik tizimi</p>
+          </div>
+        </div>
+        <button type="button" aria-label="Oynani yopish" title="Yopish" onclick="closeReportModal()" class="report-modal-close relative z-[999] flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border-2 border-red-300 bg-white text-red-600 text-3xl font-black leading-none shadow-md hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-200 transition" style="display:flex;opacity:1;visibility:visible;">×</button>
+      </div>
+
+      <!-- Form View -->
+      <form id="report-form-view" onsubmit="handleReportSubmit(event)" class="p-6 space-y-6">
+        
+        <!-- Photo Upload -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">1. Muammo fotosurati</label>
+          <div class="relative border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-6 text-center hover:border-eco-500 transition cursor-pointer" onclick="document.getElementById('report-file-input').click()">
+            <input id="report-file-input" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+            <div id="image-placeholder" class="space-y-2">
+              <div class="text-3xl">📷</div>
+              <div class="text-xs font-bold text-slate-700 dark:text-slate-300">Rasmni yuklash uchun bosing</div>
+              <div class="text-[11px] text-slate-400">JPG, PNG formatlari qo‘llab-quvvatlanadi</div>
+            </div>
+            <div id="image-preview-container" class="hidden">
+              <img id="image-preview" class="max-h-56 mx-auto rounded-xl object-cover shadow" />
+              <div class="text-[11px] text-eco-600 font-bold mt-2">✓ Fotosurat tanlandi. Boshqasini tanlash uchun bosing.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category & Severity -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Muammo turi</label>
+            <select id="report-category-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold outline-none focus:ring-2 focus:ring-eco-500">
+              <option value="kocha_chiqindi">🗑️ Ko‘chada chiqindi</option>
+              <option value="noqonuniy_axlat">⚠️ Noqonuniy axlatxona</option>
+              <option value="qurilish_chiqindilari">🧱 Qurilish chiqindilari</option>
+              <option value="iflos_ariqlar">🌊 Ifloslangan ariq</option>
+              <option value="daraxt_kesilishi">🪓 Daraxtlar kesilishi</option>
+              <option value="boshqa">🌱 Boshqa muammo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Shoshilinchlik darajasi</label>
+            <select id="report-severity-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold outline-none focus:ring-2 focus:ring-eco-500">
+              <option value="orta">🟡 O‘rta daraja</option>
+              <option value="past">🟢 Past daraja</option>
+              <option value="yuqori">🟠 Yuqori xavf</option>
+              <option value="favqulodda">🔴 Favqulodda xavfli</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Mini Map Selector -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">2. Xaritada joylashuv (Xovos tumani)</label>
+          <div class="relative h-44 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
+            <div id="modal-mini-map" class="w-full h-full"></div>
+            <div class="absolute bottom-2 left-2 z-20 bg-white/90 dark:bg-slate-900/90 px-2 py-1 rounded text-[10px] font-bold text-slate-600 shadow">
+              Markerni suring yoki xaritani bosing
+            </div>
+          </div>
+        </div>
+
+        <!-- Address & Mahalla -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Aniq manzil:</label>
+            <input id="report-address-input" required type="text" value="Mustaqillik shoh ko‘chasi, 14-uy oldi" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium outline-none focus:ring-2 focus:ring-eco-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Mahalla (MFY):</label>
+            <select id="report-mahalla-select" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold outline-none focus:ring-2 focus:ring-eco-500"></select>
+          </div>
+        </div>
+
+        <!-- Title & Description -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Muammo qisqa sarlavhasi:</label>
+            <input id="report-title-input" required type="text" placeholder="Masalan: Bekat yonidagi chiqindilar uyumi" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs outline-none focus:ring-2 focus:ring-eco-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Batafsil izoh:</label>
+            <textarea id="report-desc-input" rows="2" placeholder="Vaziyatni qisqacha tasvirlab bering..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs outline-none focus:ring-2 focus:ring-eco-500"></textarea>
+          </div>
+        </div>
+
+        <!-- User Contact Info -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Ismingiz:</label>
+            <input id="report-name-input" type="text" value="Alisher Qodirov" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Telefon raqamingiz:</label>
+            <input id="report-phone-input" type="text" value="+998 90 123 45 67" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs outline-none" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-eco-600 hover:bg-eco-700 text-white font-bold text-sm shadow-lg shadow-eco-600/25 transition">
+          Yuborish va ro‘yxatga olish
+        </button>
+      </form>
+
+      <!-- Success View (Hidden by default) -->
+      <div id="report-success-view" class="hidden p-8 text-center space-y-6">
+        <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center text-3xl shadow">
+          ✓
+        </div>
+        <div>
+          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs uppercase">Ro‘yxatga olindi</span>
+          <h3 class="text-2xl font-black text-slate-900 dark:text-white mt-3">Katta rahmat! Tumanimiz siz tufayli toza bo‘ladi.</h3>
+          <p class="text-sm text-slate-500 mt-2 max-w-md mx-auto">
+            Murojaatingiz Xovos tumani Obodonlashtirish boshqarmasi va ekologiya bo‘limiga yuborildi.
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 max-w-sm mx-auto">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Maxsus kuzatuv kodingiz:</div>
+          <div id="created-report-id-text" class="text-2xl font-mono font-black text-eco-600 mt-1 select-all">ECO-2026-0000</div>
+        </div>
+        <div class="flex gap-3 justify-center">
+          <button onclick="closeReportModal()" class="px-6 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-bold text-xs">Yopish</button>
+          <button onclick="closeReportModal(); openTrackModalWithId(document.getElementById('created-report-id-text').textContent)" class="px-6 py-2.5 rounded-xl bg-eco-600 text-white font-bold text-xs shadow">Holatni kuzatish &rarr;</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 2. TRACK REPORT MODAL -->
+  <div id="track-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-sm overflow-y-auto">
+    <div class="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-8">
+      
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🔍</span>
+          <h3 class="font-bold text-base">Murojaatni ID orqali kuzatish</h3>
+        </div>
+        <button onclick="closeTrackModal()" class="p-2 text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <form onsubmit="handleTrackSearch(event)" class="flex gap-2">
+          <input id="track-search-input" required type="text" placeholder="ID kiriting (masalan: ECO-2026-0101)..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm outline-none uppercase font-mono font-bold" />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow">Qidirish</button>
+        </form>
+
+        <div id="track-not-found" class="hidden py-8 text-center text-slate-400">
+          <div class="text-3xl mb-2">⚠️</div>
+          <div class="font-bold">Murojaat topilmadi</div>
+          <div class="text-xs">ID to‘g‘ri kiritilganligini tekshiring.</div>
+        </div>
+
+        <div id="track-result-container" class="hidden space-y-4">
+          <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div>
+              <div id="track-card-id" class="font-mono font-bold text-eco-600 text-sm">ECO-2026-0000</div>
+              <h4 id="track-card-title" class="font-bold text-base mt-0.5">Sarlavha</h4>
+              <div id="track-card-address" class="text-xs text-slate-400 mt-0.5">Manzil</div>
+            </div>
+            <span id="track-card-status" class="px-3 py-1 rounded-full text-xs font-bold bg-eco-100 text-eco-800">Holat</span>
+          </div>
+
+          <div id="track-photos-container"></div>
+
+          <div id="track-worker-info" class="hidden p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs">
+            <strong>Biriktirilgan mas‘ul: </strong>
+            <span id="track-worker-name"></span>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-slate-400 uppercase">Audit va Tarix jurnali:</div>
+            <div id="track-history-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+          </div>
+
+          <div class="text-xs text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between">
+            <span id="track-card-user">Murojaatchi</span>
+            <span id="track-card-date">Sana</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. LOGIN & PASSWORD (AUTH) MODAL -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in">
+    <div class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      
+      <div class="p-6 bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-900 text-white relative">
+        <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-white/80 hover:text-white text-lg">✕</button>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl font-bold">🔒</div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-white/80">Xizmat xodimlari uchun</div>
+            <h3 id="auth-modal-title" class="text-xl font-black">Administrator Kirishi</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs font-bold">
+        <button id="auth-tab-admin" type="button" onclick="setAuthTab('admin')" class="py-2 px-3 rounded-xl flex items-center justify-center gap-2 bg-purple-600 text-white transition">
+          🛡️ Administrator
+        </button>
+        <button id="auth-tab-worker" type="button" onclick="setAuthTab('worker')" class="py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">
+          🚛 Tozalash xodimi
+        </button>
+      </div>
+
+      <form onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="auth-target-role" value="admin" />
+
+        <div id="auth-error" class="hidden p-3 rounded-xl bg-red-50 text-red-700 text-xs font-bold border border-red-200">
+          Login yoki parol noto‘g‘ri!
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Login</label>
+          <input id="auth-login-input" required type="text" placeholder="admin" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-eco-500" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Parol</label>
+          <input id="auth-password-input" required type="password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-eco-500" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow transition">
+          Tizimga kirish
+        </button>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 text-center">
+          Kirish ma'lumotlarini tizim administratori taqdim etadi.
+        </p>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- 4. DATABASE (SUPABASE) MODAL (ADMIN ONLY) -->
+  <div id="database-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in">
+    <div class="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="font-bold text-lg text-purple-700 dark:text-purple-300">⚙️ Supabase Backend Sozlamalari</h3>
+        <button onclick="closeDatabaseModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <div class="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 text-xs text-purple-900 dark:text-purple-200">
+        Bu bo‘lim faqat Administrator uchun ko‘rinadi. Oddiy fuqarolardan butunlay yashirilgan.
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-slate-500">Supabase Project URL:</label>
+          <input type="text" readonly value="https://xovos-ecohelp.supabase.co" class="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-500">Anon Public Key:</label>
+          <input type="text" readonly value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-500">Ulanish holati:</label>
+          <div class="mt-1 flex items-center gap-2 text-emerald-600 font-bold">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span>Lokal rejim va Supabase tayyor (Realtime faol)</span>
+          </div>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+        <button onclick="closeDatabaseModal()" class="px-5 py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. WORKER FINISH CLEANUP MODAL -->
+  <div id="worker-finish-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in">
+    <div class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="font-bold text-base text-emerald-600">✓ Tozalash ishlari yakunlangani haqida hisobot</h3>
+        <button onclick="closeWorkerFinishModal()" class="text-slate-400">✕</button>
+      </div>
+      <form onsubmit="handleWorkerFinishSubmit(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="font-bold text-slate-700 dark:text-slate-300">Tozalashdan keyingi fotosurat:</label>
+          <div class="mt-1.5 p-4 border-2 border-dashed border-emerald-400 rounded-xl text-center bg-emerald-50/50 dark:bg-emerald-950/20">
+            <span class="text-2xl">📸</span>
+            <div class="font-bold mt-1 text-emerald-700 dark:text-emerald-300">Tozalangan joy surati biriktirildi</div>
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 dark:text-slate-300">Xodim izohi:</label>
+          <textarea id="worker-finish-notes" rows="2" class="w-full mt-1 p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" placeholder="Hudud to‘liq tozalandi, chiqindilar utilizatsiya qilindi."></textarea>
+        </div>
+        <div class="flex gap-2 justify-end">
+          <button type="button" onclick="closeWorkerFinishModal()" class="px-4 py-2 rounded-xl text-slate-500 font-bold">Bekor qilish</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold shadow">Tasdiqlash va Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. ADMIN REJECT MODAL -->
+  <div id="admin-reject-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in">
+    <div class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 text-xs">
+      <h3 class="font-bold text-base text-red-600">Murojaatni rad etish</h3>
+      <p class="text-slate-500">Rad etish sababini ko‘rsating (fuqaroga bildirishnoma yuboriladi):</p>
+      <textarea id="admin-reject-reason" rows="3" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" placeholder="Surat noaniq, ko‘rsatilgan joy Xovos tumaniga tegishli emas yoki takroriy murojaat..."></textarea>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeAdminRejectModal()" class="px-4 py-2 rounded-xl text-slate-500 font-bold">Bekor qilish</button>
+        <button onclick="handleAdminRejectConfirm()" class="px-5 py-2 rounded-xl bg-red-600 text-white font-bold shadow">Rad etish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. NOTIFICATIONS DRAWER -->
+  <div id="notification-drawer" class="hidden fixed inset-0 z-50 flex justify-end bg-slate-950/40 backdrop-blur-sm animate-in">
+    <div class="w-full max-w-md h-full bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🔔</span>
+          <h3 class="font-bold text-base">Bildirishnomalar</h3>
+        </div>
+        <button onclick="toggleNotificationDrawer()" class="p-1 text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+      <div class="px-5 py-2 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 flex justify-end">
+        <button onclick="markAllNotifsRead()" class="text-xs text-eco-600 font-bold hover:underline">Barchasini o‘qilgan qilish</button>
+      </div>
+      <div id="notifications-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Leaflet & Canvas Confetti JS CDNs -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <!-- App Vanilla JS Script -->
+  <script src="app.js"></script>
+</body>
+</html>

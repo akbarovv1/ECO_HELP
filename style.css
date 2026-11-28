@@ -1,0 +1,155 @@
+/* ==========================================================================
+   ECOHELP - Smart Ekologik Platforma (Sirdaryo viloyati, Xovos tumani)
+   Custom Styles & Map Markers
+   ========================================================================== */
+
+/* Leaflet map custom popup */
+.leaflet-popup-content-wrapper {
+  border-radius: 1rem !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  line-height: 1.4 !important;
+}
+
+.leaflet-container {
+  font-family: inherit;
+  z-index: 10;
+}
+
+/* Custom Marker Pulse Keyframes */
+@keyframes markerPulse {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+.eco-marker-pulse {
+  animation: markerPulse 2s infinite ease-in-out;
+}
+
+/* Glassmorphism helpers */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dark .glass-panel {
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Smooth fade and slide animation */
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+  animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Custom modern scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Leaflet DivIcon reset */
+.custom-eco-marker {
+  background: transparent;
+  border: none;
+}
+
+
+/* ECOHELP usability fixes */
+.eco-modal-open { overflow: hidden; }
+#report-modal { isolation: isolate; }
+#report-modal .report-modal-close {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+#report-modal .report-modal-close:focus-visible {
+  outline: 3px solid #ef4444;
+  outline-offset: 3px;
+}
+@media (min-width: 1024px) {
+  header nav[aria-label="Main navigation"] { gap: 1rem; }
+}
+
+
+/* Report modal: keep the close control visible while the form scrolls. */
+#report-modal > div {
+  max-height: calc(100dvh - 2rem);
+  display: flex;
+  flex-direction: column;
+}
+#report-modal .report-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex: 0 0 auto;
+  min-height: 76px;
+  background: #f8fafc;
+}
+#report-modal #report-form-view {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#report-modal .report-modal-close {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  color: #dc2626 !important;
+  background: #fff !important;
+  border: 2px solid #fca5a5 !important;
+  font-size: 30px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
