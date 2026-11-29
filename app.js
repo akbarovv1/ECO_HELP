@@ -779,6 +779,8 @@ async function sendTelegramReportNotification(report) {
         event: 'new_report',
         report: {
           id: report.id,
+          user_name: report.user_name,
+          user_phone: report.user_phone,
           title: report.title,
           category: report.category,
           description: report.description,
