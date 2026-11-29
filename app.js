@@ -203,7 +203,6 @@ const USERS = {
     role: 'user',
     mahalla: 'Binokor MFY',
     city: 'Xovos tumani',
-    points: 180,
     cleaned_count: 2
   },
   worker: {
