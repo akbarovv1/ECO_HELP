@@ -776,6 +776,8 @@ async function sendTelegramReportNotification(report) {
           description: report.description,
           neighborhood: report.mahalla,
           address: report.address,
+          phone: report.user_phone || '',
+          user_name: report.user_name || '',
           severity: report.severity,
           created_at: report.created_at
         }

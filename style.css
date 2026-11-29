@@ -100,10 +100,24 @@
 }
 
 
-/* ECOHELP usability fixes */
+
+/* ECOHELP responsive fixes: shared header for citizen, admin and worker views */
 .eco-modal-open { overflow: hidden; }
 #report-modal { isolation: isolate; }
 #report-modal .report-modal-close {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  color: #dc2626 !important;
+  background: #fff !important;
+  border: 2px solid #fca5a5 !important;
+  font-size: 30px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
@@ -112,12 +126,6 @@
   outline: 3px solid #ef4444;
   outline-offset: 3px;
 }
-@media (min-width: 1024px) {
-  header nav[aria-label="Main navigation"] { gap: 1rem; }
-}
-
-
-/* Report modal: keep the close control visible while the form scrolls. */
 #report-modal > div {
   max-height: calc(100dvh - 2rem);
   display: flex;
@@ -136,20 +144,111 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-#report-modal .report-modal-close {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  color: #dc2626 !important;
-  background: #fff !important;
-  border: 2px solid #fca5a5 !important;
-  font-size: 30px !important;
-  font-weight: 900 !important;
-  line-height: 1 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
+
+/* Header structure: logo | navigation | action controls */
+header > div.max-w-7xl > div.flex.items-center.justify-between {
+  height: auto !important;
+  min-height: 4.5rem;
+  padding-top: .65rem;
+  padding-bottom: .65rem;
+  column-gap: 1rem;
+  row-gap: .65rem;
+}
+header > div.max-w-7xl > div.flex.items-center.justify-between > div:first-child {
+  flex: 0 0 auto;
+  min-width: max-content;
+}
+header > div.max-w-7xl > div.flex.items-center.justify-between > nav {
+  flex: 1 1 26rem;
+  min-width: 0;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .55rem !important;
+}
+header > div.max-w-7xl > div.flex.items-center.justify-between > nav .nav-link {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding-left: .65rem;
+  padding-right: .65rem;
+}
+header > div.max-w-7xl > div.flex.items-center.justify-between > div:last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .35rem .5rem;
+}
+header > div.max-w-7xl > div.flex.items-center.justify-between > div:last-child > * {
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  header > div.max-w-7xl > div.flex.items-center.justify-between {
+    flex-wrap: nowrap;
+  }
+  header > div.max-w-7xl > div.flex.items-center.justify-between > nav {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 1023px) {
+  header > div.max-w-7xl > div.flex.items-center.justify-between {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  /* Show a compact, horizontally scrollable menu on tablet and phone. */
+  header > div.max-w-7xl > div.flex.items-center.justify-between > nav {
+    display: flex !important;
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    padding: .15rem 0 .35rem;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  header > div.max-w-7xl > div.flex.items-center.justify-between > div:last-child {
+    margin-left: auto;
+  }
+}
+@media (max-width: 640px) {
+  header > div.max-w-7xl {
+    padding-left: .75rem;
+    padding-right: .75rem;
+  }
+  header > div.max-w-7xl > div.flex.items-center.justify-between {
+    column-gap: .5rem;
+    row-gap: .35rem;
+    padding-top: .5rem;
+    padding-bottom: .35rem;
+  }
+  header > div.max-w-7xl > div.flex.items-center.justify-between > div:first-child {
+    gap: .45rem;
+    min-width: 0;
+  }
+  header > div.max-w-7xl > div.flex.items-center.justify-between > div:first-child > div:first-child {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: .75rem;
+    flex: 0 0 auto;
+  }
+  header > div.max-w-7xl > div.flex.items-center.justify-between > div:first-child span.text-xl {
+    font-size: 1.05rem;
+  }
+  header > div.max-w-7xl > div.flex.items-center.justify-between > div:last-child {
+    gap: .2rem;
+  }
+  header > div.max-w-7xl > div.flex.items-center.justify-between > div:last-child button {
+    padding: .4rem !important;
+  }
+  header > div.max-w-7xl > div.flex.items-center.justify-between > nav .nav-link {
+    padding: .45rem .65rem;
+    font-size: .75rem;
+  }
 }
