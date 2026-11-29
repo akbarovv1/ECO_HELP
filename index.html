@@ -46,7 +46,7 @@
        ========================================================================= -->
   <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 sm:h-20">
+      <div id="navbar-main-row" class="flex items-center justify-between h-16 sm:h-20">
         
         <!-- Logo -->
         <div onclick="switchTab('home')" class="flex items-center gap-3 cursor-pointer group">
@@ -69,7 +69,7 @@
         </div>
 
         <!-- Desktop Navigation Links -->
-        <nav class="hidden lg:flex items-center gap-3 xl:gap-4">
+        <nav id="desktop-main-nav" class="hidden lg:flex items-center gap-3 xl:gap-4" aria-label="Main navigation">
           <button data-tab="home" onclick="switchTab('home')" class="nav-link px-3 py-2 rounded-xl text-sm font-semibold transition text-eco-700 bg-eco-50 dark:bg-eco-950/60 dark:text-eco-300">
             Bosh sahifa
           </button>
@@ -88,7 +88,7 @@
         </nav>
 
         <!-- Right Action Controls -->
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div id="navbar-actions" class="flex items-center gap-2 sm:gap-3">
           
           <!-- ID Search / Track Button -->
           <button onclick="openTrackModal()" title="Murojaatni ID orqali qidirish" class="p-2 sm:px-3 sm:py-2 text-slate-600 hover:text-eco-600 dark:text-slate-300 dark:hover:text-eco-400 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5 text-xs sm:text-sm font-medium">
@@ -123,6 +123,11 @@
                 <svg class="w-4 h-4 text-eco-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
               </span>
               <span id="navbar-role-text" class="hidden md:inline">Fuqaro: Alisher Q.</span>
+              <div id="navbar-points-badge" class="hidden sm:flex items-center gap-1 px-1.5 py-0.5 text-xs font-bold rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                <span>🏆</span>
+                <span id="user-points-val">180</span>
+                <span>ball</span>
+              </div>
             </button>
 
             <!-- Role Selection Popover -->
@@ -200,6 +205,14 @@
       <button onclick="switchTab('leaderboard'); document.getElementById('mobile-drawer').classList.add('hidden')" class="w-full text-left px-4 py-2 rounded-xl font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Eco Hero reytingi</button>
       <button onclick="switchTab('stats'); document.getElementById('mobile-drawer').classList.add('hidden')" class="w-full text-left px-4 py-2 rounded-xl font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Statistika</button>
       <button onclick="switchTab('about'); document.getElementById('mobile-drawer').classList.add('hidden')" class="w-full text-left px-4 py-2 rounded-xl font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Biz haqimizda</button>
+      <div class="grid grid-cols-2 gap-2 pt-3 mt-2 border-t border-slate-200 dark:border-slate-700">
+        <button onclick="openAuthModal('worker'); document.getElementById('mobile-drawer').classList.add('hidden')" class="p-3 rounded-xl text-sm font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">Xodim kirishi</button>
+        <button onclick="openAuthModal('admin'); document.getElementById('mobile-drawer').classList.add('hidden')" class="p-3 rounded-xl text-sm font-semibold bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300">Admin kirishi</button>
+        <button onclick="toggleDarkMode(); document.getElementById('mobile-drawer').classList.add('hidden')" class="p-3 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800">Rejimni almashtirish</button>
+        <button onclick="toggleNotificationDrawer(); document.getElementById('mobile-drawer').classList.add('hidden')" class="p-3 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800">Bildirishnomalar</button>
+        <button id="mobile-database-btn" onclick="openDatabaseModal(); document.getElementById('mobile-drawer').classList.add('hidden')" class="hidden p-3 rounded-xl text-sm font-semibold bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300">Baza sozlamalari</button>
+        <button id="mobile-logout-btn" onclick="handleLogout(); document.getElementById('mobile-drawer').classList.add('hidden')" class="hidden p-3 rounded-xl text-sm font-semibold bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300">Chiqish</button>
+      </div>
     </div>
   </header>
 
