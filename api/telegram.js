@@ -45,8 +45,6 @@ module.exports = async function handler(req, res) {
     '🌿 ECOHELP — YANGI MUROJAAT',
     '',
     `🆔 Raqam: ${clean(report.id, 40)}`,
-    `👤 Fuqaro: ${clean(report.user_name, 100) || 'Ko‘rsatilmagan'}`,
-    `📞 Telefon: ${clean(report.phone, 40) || 'Kiritilmagan'}`,
     `📂 Toifa: ${clean(report.category, 120)}`,
     `⚠️ Muhimlik: ${clean(report.severity, 50) || 'Ko‘rsatilmagan'}`,
     `📍 Mahalla: ${clean(report.neighborhood, 120) || 'Ko‘rsatilmagan'}`,
